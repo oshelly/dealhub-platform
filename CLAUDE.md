@@ -19,3 +19,4 @@ Never skip the Plan-Only approval gate (`Status: PLAN ONLY`) or TDD Red-before-G
 
 - **Semantic Deduplication:** Follow `.agents/skills/semantic-idempotency-dedup/SKILL.md` for API idempotency replay ordering, request hashing, and consumer deduplication.
 - **Time-Boxed Interview Mode (opt-in, `[MODE: TIMEBOX-40M]`):** Follow Section 4 of `.agents/rules/engineering-rules.md`. It relaxes only plan length, living-doc timing, automatic test writing/running, the traceability matrix, and adversarial-review scope; it never relaxes the approval gate, slice STOP, or domain invariants.
+- **Authoritative Spec:** Before proposing any plan, check the repository root `SPEC.md` once; if it is non-empty, treat it as the authoritative task specification and requirements source. It governs what to build and never overrides the engineering rules (see Section 1 of `.agents/rules/engineering-rules.md`).

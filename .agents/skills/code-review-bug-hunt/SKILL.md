@@ -56,3 +56,34 @@ Pegging is NEVER used by default. Use it only for complex bugs (concurrency, asy
 - Remove ALL temporary `[PEG-*]` probes from every recorded file.
 - Verify with `grep -rn "\[PEG-" .` over the whole repository: zero matches required.
 - Keep at most ONE clean permanent log at the appropriate level (`INFO`, `WARN`, or `DEBUG`) for production monitoring, and re-check it against `verbose-dev-observability/SKILL.md`.
+
+## Part 3: Baby-Steps Bug-Fix Iteration
+Applies whenever a bug found by Part 1 (or Part 2) is fixed, with or without `[MODE: TIMEBOX-40M]`. A fix starts only after the user approves a plan for it.
+
+### One Bug Per Iteration
+- Fix exactly ONE bug per iteration, highest severity first. Never batch several bugs into one change.
+- After the fix, STOP for manual diff review and explicit user approval before starting the next bug.
+
+### Targeted Tests (Regression + Red-before-Green)
+Every bug fix MUST follow these steps, even inside `[MODE: TIMEBOX-40M]`. Run only targeted test classes, never the full suite (`-Dtest=...`):
+1. **Capture "Before":** Record the broken lines from the working copy before editing (the repository may have no commits to diff against).
+2. **Regression baseline:** Run ONLY the existing unit tests covering the affected class/area: `mvn.cmd -pl core-service test -Dtest=<AffectedTests>`. If no existing test covers the area, state that explicitly.
+3. **RED:** Write ONE fast, targeted unit test that reproduces the exact bug and confirm it fails for the expected reason.
+4. **GREEN:** Apply the minimal fix, then re-run ONLY the reproducing test plus the affected unit tests, and confirm they pass.
+
+### Change-List
+End every single-bug iteration with a concise Change-List:
+
+`File:Line | Before (Broken) | After (Fixed)`
+
+### Atomic Per-Bug Git Commit (Explicit Exception to the General No-Commit Rule)
+Only after the user explicitly approves THIS bug's fix:
+- Stage ONLY the files modified for this bug, including its reproducing test: `git add <specific-files>`. Never use `git add .` or `git add -A`.
+- Confirm that no temporary `[PEG-` probes remain (`grep -rn "\[PEG-" .` returns zero matches) before staging.
+- Create one dedicated atomic `git commit`. The message body MUST contain:
+    - (a) **Root Cause:** what failed and why.
+    - (b) **Fix:** the exact behavioral/code change.
+    - (c) **Verification:** which reproducing and regression tests passed.
+    - (d) **Spec / Rule Reference:** the relevant `SPEC.md` section or `SKILL.md` rule when the bug is grounded in a documented requirement or invariant, or `N/A` if the fix is purely defensive.
+- Never push, never `--amend`, never `--no-verify`. If a hook fails, fix the cause and create a new commit.
+- Branch creation, pushing, and pull requests still require explicit user approval.
